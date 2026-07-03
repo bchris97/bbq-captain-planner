@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBQ Cook Time Calculator — When to Put Your Meat On | BBQ Captain</title>
+  <meta name="description" content="Free smoker cook time calculator. Pick your cut — pork butt, brisket, ribs, or chicken — tell it when you want to eat, and it tells you exactly when to put the meat on, including the stall, rest, and a safety buffer.">
+  <meta property="og:title" content="BBQ Cook Time Calculator — When to Put Your Meat On">
+  <meta property="og:description" content="Tell it dinnertime. It tells you when to start. Free reverse planner for pork butt, brisket, ribs, and whole chicken.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://bchris97.github.io/bbq-captain-planner/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How long does a pork butt take at 225°F?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Budget about 1.5–2 hours per pound at 225°F (this calculator uses 1.75 hr/lb), cooking to an internal temperature of around 200°F, plus 45–60 minutes of rest. An 8 lb butt is roughly a 14-hour cook before rest — which is why most pork butts go on the night before or before dawn." }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I start a brisket to eat at 6 PM?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Work backward from serve time: a 12 lb brisket at about 1.4 hr/lb is roughly 17 hours of cooking, plus at least an hour of rest and a 30-minute safety buffer — so it goes on around 11:30 PM the night before. Enter your own weight and serve time in the calculator above for an exact start time." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the stall when smoking meat?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The stall is a plateau — often hours long — where a large cut's internal temperature stops climbing around 150–170°F because evaporative cooling from the surface offsets the smoker's heat. It's normal. Wrapping the meat in butcher paper or foil limits evaporation and pushes the cook through the stall." }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I cook barbecue by time or by temperature?",
+        "acceptedAnswer": { "@type": "Answer", "text": "By internal temperature. Time estimates only get you a start time — the cook is done when the meat hits its target temp (about 200°F for pork butt, 203°F for brisket, 165°F breast for chicken) and probes tender. That's why an adaptive companion that re-projects your finish from real temperature readings beats any fixed timer." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #16130F;
+      --card: #221D17;
+      --card2: #2A241C;
+      --line: rgba(255,255,255,0.08);
+      --ember: #FF6B35;
+      --ember-soft: #FFB27A;
+      --text: rgba(255,255,255,0.92);
+      --text2: rgba(255,255,255,0.62);
+      --text3: rgba(255,255,255,0.42);
+      --green: #6FCF7C;
+      --warn: #FFB84D;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #1C1814 0%, #16130F 40%);
+      color: var(--text);
+      font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 40px 18px 80px; }
+    header h1 {
+      font-size: clamp(30px, 6.5vw, 42px);
+      font-weight: 800; line-height: 1.15; margin: 0 0 10px;
+      letter-spacing: -0.5px;
+    }
+    .accent { color: var(--ember); }
+    header p.tag { color: var(--text2); margin: 0 0 6px; font-size: 18px; }
+    .brand { color: var(--text3); font-size: 14px; margin: 0 0 28px; }
+    .brand a { color: var(--ember-soft); text-decoration: none; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .label {
+      font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--text3); margin: 0 0 10px;
+    }
+
+    .cuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cut {
+      background: var(--card2); border: 1px solid var(--line);
+      border-radius: 16px; padding: 12px 14px; cursor: pointer;
+      text-align: left; color: var(--text); font: inherit;
+      transition: border-color .15s, background .15s;
+    }
+    .cut b { display: block; font-size: 16px; }
+    .cut span { font-size: 13px; color: var(--text2); }
+    .cut.sel {
+      background: linear-gradient(135deg, #E2571E, #FF6B35);
+      border-color: transparent;
+    }
+    .cut.sel span { color: rgba(255,255,255,0.85); }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .stepper { display: flex; align-items: center; gap: 0; background: var(--card2); border-radius: 12px; border: 1px solid var(--line); }
+    .stepper button {
+      background: none; border: none; color: var(--ember);
+      font-size: 22px; font-weight: 700; width: 44px; height: 40px; cursor: pointer;
+    }
+    .stepper output { min-width: 74px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="datetime-local"] {
+      background: var(--card2); border: 1px solid var(--line); border-radius: 12px;
+      color: var(--text); font: inherit; font-weight: 600; padding: 8px 12px;
+      color-scheme: dark;
+    }
+    .hint { font-size: 13px; color: var(--text3); margin: 8px 0 0; }
+
+    .result {
+      background: var(--card);
+      border: 1px solid rgba(255,107,53,0.35);
+      box-shadow: 0 0 60px rgba(255,107,53,0.12);
+      border-radius: 20px; padding: 26px 20px; text-align: center; margin-bottom: 16px;
+    }
+    .result .label { margin-bottom: 4px; }
+    #startAt {
+      font-size: clamp(38px, 9vw, 54px); font-weight: 800; color: var(--ember);
+      line-height: 1.1; margin: 2px 0 6px; letter-spacing: -1px;
+      text-shadow: 0 0 30px rgba(255,107,53,0.35);
+    }
+    #startRel { color: var(--text2); font-size: 15px; margin: 0 0 2px; }
+    #serveEcho { color: var(--text3); font-size: 15px; margin: 0; }
+    .warn {
+      display: none; background: rgba(255,184,77,0.12); border: 1px solid rgba(255,184,77,0.4);
+      color: var(--warn); border-radius: 14px; padding: 12px 14px; font-size: 15px; margin-top: 14px;
+    }
+    .breakdown { margin-top: 18px; border-top: 1px solid var(--line); }
+    .breakdown .row { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .breakdown .row:last-child { border-bottom: none; }
+    .breakdown .k { color: var(--text2); }
+    .breakdown .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .check h3 { font-size: 16px; margin: 0 0 8px; }
+    .check ul { list-style: none; margin: 0 0 14px; padding: 0; }
+    .check li { padding: 5px 0 5px 26px; position: relative; color: var(--text2); font-size: 15.5px; }
+    .check li::before {
+      content: ""; position: absolute; left: 2px; top: 11px;
+      width: 12px; height: 12px; border: 2px solid var(--ember); border-radius: 50%;
+      opacity: 0.75;
+    }
+
+    .cta {
+      background: linear-gradient(135deg, #2A160C, #221D17);
+      border: 1px solid rgba(255,107,53,0.3);
+      border-radius: 20px; padding: 24px 20px; text-align: center; margin: 28px 0;
+    }
+    .cta h2 { font-size: 22px; margin: 0 0 8px; }
+    .cta p { color: var(--text2); font-size: 15.5px; margin: 0 0 16px; }
+    .btn {
+      display: inline-block; background: linear-gradient(135deg, #E2571E, #FF6B35);
+      color: #fff; font-weight: 700; font-size: 17px; text-decoration: none;
+      padding: 13px 26px; border-radius: 999px;
+      box-shadow: 0 6px 24px rgba(255,107,53,0.35);
+    }
+    .cta .sub { font-size: 13px; color: var(--text3); margin-top: 10px; }
+
+    article { margin-top: 48px; }
+    article h2 { font-size: 22px; margin: 36px 0 10px; }
+    article p, article li { color: var(--text2); font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 14px 0; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    th { color: var(--text3); font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
+    td { color: var(--text2); }
+    td:first-child { color: var(--text); font-weight: 600; }
+    .tablewrap { overflow-x: auto; }
+
+    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--text3); font-size: 14px; }
+    footer a { color: var(--ember-soft); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>When should the meat <span class="accent">go on?</span></h1>
+    <p class="tag">Tell it when you want to eat. It plans your smoke backward — cook time, the stall, rest, and a safety buffer.</p>
+    <p class="brand">Free planner from <a href="https://apps.apple.com/app/id6781492781">BBQ Captain</a>, the adaptive smoker companion for iPhone.</p>
+  </header>
+
+  <div class="card">
+    <p class="label">Cut</p>
+    <div class="cuts" id="cuts" role="radiogroup" aria-label="Cut of meat"></div>
+  </div>
+
+  <div class="card">
+    <p class="label">Details</p>
+    <div class="row" id="weightRow">
+      <span id="weightLabel">Weight</span>
+      <div class="stepper">
+        <button type="button" aria-label="Decrease" onclick="bump(-1)">−</button>
+        <output id="weightOut"></output>
+        <button type="button" aria-label="Increase" onclick="bump(1)">+</button>
+      </div>
+    </div>
+    <div class="row">
+      <span>Serve at</span>
+      <input type="datetime-local" id="serveAt" aria-label="Serve time">
+    </div>
+    <p class="hint" id="detailHint"></p>
+  </div>
+
+  <div class="result">
+    <p class="label">Put it on at</p>
+    <p id="startAt">—</p>
+    <p id="startRel"></p>
+    <p id="serveEcho"></p>
+    <div class="warn" id="warn"></div>
+    <div class="breakdown">
+      <div class="row"><span class="k">Estimated cook</span><span class="v" id="bCook">—</span></div>
+      <div class="row"><span class="k">Rest</span><span class="v" id="bRest">—</span></div>
+      <div class="row"><span class="k">Safety buffer</span><span class="v" id="bBuf">—</span></div>
+      <div class="row"><span class="k">Smoker setpoint</span><span class="v" id="bSet">—</span></div>
+      <div class="row"><span class="k">Pull at internal</span><span class="v" id="bTarget">—</span></div>
+    </div>
+  </div>
+
+  <div class="card check">
+    <p class="label">Prep checklist</p>
+    <h3>🌙 The night before</h3>
+    <ul id="ckNight"></ul>
+    <h3>🌅 Morning of</h3>
+    <ul id="ckMorning"></ul>
+  </div>
+
+  <div class="cta">
+    <h2>The clock lies. The meat doesn't.</h2>
+    <p>This start time is an estimate — every cook runs its own pace. <b>BBQ Captain</b> for iPhone re-times your finish from every temp you log, catches the stall, tells you when to wrap, and pings you from put-it-on to rest.</p>
+    <a class="btn" href="https://apps.apple.com/app/id6781492781">Get BBQ Captain — Free on the App&nbsp;Store</a>
+    <p class="sub">No account. No ads. Your cooks stay on your phone.</p>
+  </div>
+
+  <article>
+    <h2>How the math works</h2>
+    <p>Big barbecue cuts cook at a roughly predictable rate per pound at a steady smoker temperature. This planner multiplies your weight by a per-cut rate, then adds the rest the meat needs after it comes off, plus a 30-minute safety buffer — because barbecue is ready when it's ready, and an early brisket holds happily in a cooler while a late one ruins dinner.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Cut</th><th>Smoker</th><th>Rate</th><th>Pull at</th><th>Rest</th></tr></thead>
+        <tbody>
+          <tr><td>Pork butt</td><td>225°F</td><td>~1.75 hr/lb</td><td>~200°F</td><td>45–60 min</td></tr>
+          <tr><td>Brisket</td><td>235°F</td><td>~1.4 hr/lb</td><td>~203°F</td><td>60+ min</td></tr>
+          <tr><td>Spare ribs</td><td>225°F</td><td>~6 hr (3-2-1)</td><td>~200°F / bend test</td><td>10–15 min</td></tr>
+          <tr><td>Whole chicken</td><td>275°F</td><td>~0.75 hr/lb</td><td>165°F breast</td><td>10 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ribs are the exception: they follow the phased 3-2-1 method (3 hours of smoke, 2 wrapped, 1 sauced and set), so total time barely changes with rack count.</p>
+
+    <h2>What is the stall — and why your cook runs "late"</h2>
+    <p>Somewhere around 150–170°F internal, big cuts just… stop climbing. That's the stall: moisture evaporating off the surface cools the meat as fast as the smoker heats it, and it can park there for hours. It's the number-one reason cooks blow past dinnertime. Wrapping in butcher paper or foil shuts down the evaporation and pushes through it.</p>
+    <p>A start-time estimate can only <em>allow</em> for the stall — it can't see the one actually happening in your smoker. That's the gap between this page and the app: <a href="https://apps.apple.com/app/id6781492781">BBQ Captain</a> watches the internal temps you log, re-projects your finish in real time, flags the stall as it forms, and tells you when wrapping will save your serve time.</p>
+
+    <h2>Time is a guess. Temperature is the truth.</h2>
+    <p>A smoke is governed by internal meat temperature, not the clock. Use this planner to pick your start time with confidence — then cook to temp: about 200°F and probe-tender for pork butt, 203°F for brisket, 165°F in the breast for chicken. If you want the re-planning done for you while you sleep next to the smoker, you know where the button is. 🔥</p>
+  </article>
+
+  <footer>
+    <p>© 2026 BBQ Captain · <a href="https://apps.apple.com/app/id6781492781">App Store</a> · <a href="https://bchris97.github.io/meatgenius-privacy/privacy.html">Privacy</a> · <a href="mailto:support.bbqcaptain.prorate255@slmail.me">Support</a></p>
+    <p>This page runs entirely in your browser — nothing you enter is sent anywhere.</p>
+  </footer>
+</div>
+
+<script>
+// Ported from SmokeCompanionCore (ReversePlanner + PlannerConfig + PrepChecklists)
+// so the web answer matches the app exactly.
+const BUFFER_MIN = 30;
+const PROFILES = {
+  porkButt:     { name: "Pork Butt",     sub: "Low & slow",   hrPerLb: 1.75, rest: 60, setpoint: 225, target: "~200°F",        phasedHours: null, defWeight: 8.0 },
+  brisket:      { name: "Brisket",       sub: "The big one",  hrPerLb: 1.4,  rest: 60, setpoint: 235, target: "~203°F",        phasedHours: null, defWeight: 12.0 },
+  ribsSpare:    { name: "Ribs (Spare)",  sub: "3-2-1 method", hrPerLb: 0,    rest: 15, setpoint: 225, target: "~200°F / bend", phasedHours: 6.0,  defWeight: 2 },
+  wholeChicken: { name: "Whole Chicken", sub: "High heat",    hrPerLb: 0.75, rest: 10, setpoint: 275, target: "165°F breast",  phasedHours: null, defWeight: 4.5 }
+};
+const CHECKLISTS = {
+  porkButt: {
+    night: ["Trim excess fat cap to ~1/4\"", "Apply rub, wrap, refrigerate overnight"],
+    morning: ["Pull from fridge ~45 min before to take the chill off", "Preheat smoker to 225°F", "Insert probe into thickest part, away from bone"]
+  },
+  brisket: {
+    night: ["Trim fat cap to ~1/4\", square the edges", "Apply rub, rest in fridge overnight"],
+    morning: ["Pull from fridge ~1 hr before", "Preheat smoker to 235°F", "Have butcher paper/foil ready for the wrap", "Probe the flat (thickest center)"]
+  },
+  ribsSpare: {
+    night: ["Remove membrane from the bone side", "Apply rub (overnight optional)"],
+    morning: ["Preheat smoker to 225°F", "Prep foil + liquid/butter/sugar for the wrap phase"]
+  },
+  wholeChicken: {
+    night: ["Pat dry; dry-brine uncovered in fridge overnight for crisp skin"],
+    morning: ["Pull from fridge ~30 min before", "Truss legs, tuck wings", "Preheat smoker to 275°F for better skin", "Probe the thickest part of the breast"]
+  }
+};
+
+let cut = "porkButt";
+let weights = Object.fromEntries(Object.entries(PROFILES).map(([k, p]) => [k, p.defWeight]));
+
+const $ = id => document.getElementById(id);
+
+// Build cut picker
+for (const [key, p] of Object.entries(PROFILES)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "cut"; b.dataset.cut = key;
+  b.setAttribute("role", "radio");
+  b.innerHTML = `<b>${p.name}</b><span>${p.sub}</span>`;
+  b.onclick = () => { cut = key; render(); };
+  $("cuts").appendChild(b);
+}
+
+// Default serve time: next 6:00 PM
+(function initServe() {
+  const d = new Date();
+  if (d.getHours() >= 17) d.setDate(d.getDate() + 1);
+  d.setHours(18, 0, 0, 0);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $("serveAt").value = d.toISOString().slice(0, 16);
+})();
+$("serveAt").addEventListener("input", render);
+
+function bump(dir) {
+  const phased = PROFILES[cut].phasedHours !== null;
+  const step = phased ? 1 : 0.5;
+  const min = phased ? 1 : 1.0, max = phased ? 6 : 25;
+  weights[cut] = Math.min(max, Math.max(min, weights[cut] + dir * step));
+  render();
+}
+
+const fmtTime = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const fmtDayTime = d => d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+function dayWord(d, now) {
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(d) - day(now)) / 86400000);
+  if (diff === 0) return "today";
+  if (diff === 1) return "tomorrow";
+  if (diff === -1) return "yesterday";
+  return d.toLocaleDateString([], { weekday: "long" });
+}
+const hrs = h => {
+  const whole = Math.floor(h), m = Math.round((h - whole) * 60);
+  return m === 0 ? `${whole} hr` : `${whole} hr ${m} min`;
+};
+
+function render() {
+  const p = PROFILES[cut];
+  const phased = p.phasedHours !== null;
+
+  document.querySelectorAll(".cut").forEach(el => {
+    const sel = el.dataset.cut === cut;
+    el.classList.toggle("sel", sel);
+    el.setAttribute("aria-checked", sel);
+  });
+
+  $("weightLabel").textContent = phased ? "Racks" : "Weight";
+  $("weightOut").textContent = phased ? `${weights[cut]} rack${weights[cut] === 1 ? "" : "s"}` : `${weights[cut].toFixed(1)} lb`;
+  $("detailHint").textContent = phased
+    ? "Rack count doesn't change the clock — 3-2-1 is a time-phased method."
+    : `Estimated at ~${p.hrPerLb} hr/lb at ${p.setpoint}°F. Every cook varies — that's what the safety buffer is for.`;
+
+  const serve = new Date($("serveAt").value);
+  if (isNaN(serve)) return;
+
+  // ReversePlanner.plan, verbatim
+  const cookHours = phased ? p.phasedHours : weights[cut] * p.hrPerLb;
+  const totalMs = (cookHours * 3600 + p.rest * 60 + BUFFER_MIN * 60) * 1000;
+  const start = new Date(serve.getTime() - totalMs);
+  const now = new Date();
+
+  $("startAt").textContent = fmtTime(start);
+  $("startRel").textContent = `That's ${dayWord(start, now)} — ${fmtDayTime(start)}`;
+  $("serveEcho").textContent = `Serving ${dayWord(serve, now)} at ${fmtTime(serve)}`;
+
+  const warn = $("warn");
+  if (serve <= now) {
+    warn.style.display = "block";
+    warn.textContent = "That serve time is in the past — pick a future time.";
+  } else if (start < now) {
+    warn.style.display = "block";
+    const earliest = new Date(now.getTime() + totalMs);
+    warn.textContent = `⚠️ Not enough time — that start has already passed. If it goes on right now, the earliest you can serve is ${dayWord(earliest, now)} ${fmtTime(earliest)}.`;
+  } else {
+    warn.style.display = "none";
+  }
+
+  $("bCook").textContent = hrs(cookHours);
+  $("bRest").textContent = `${p.rest} min`;
+  $("bBuf").textContent = `${BUFFER_MIN} min`;
+  $("bSet").textContent = `${p.setpoint}°F`;
+  $("bTarget").textContent = p.target;
+
+  const ck = CHECKLISTS[cut];
+  $("ckNight").innerHTML = ck.night.map(t => `<li>${t}</li>`).join("");
+  $("ckMorning").innerHTML = ck.morning.map(t => `<li>${t}</li>`).join("");
+}
+
+render();
+</script>
+</body>
+</html>
